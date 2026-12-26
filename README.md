@@ -19,6 +19,8 @@ TypeScript port of [hashed](https://github.com/tschaub/hashed).
 The simplest use of hashed is to register a single state provider.  This example uses the built-in functions for transforming state values to strings for the URL (serializing) and transforming strings from the URL into state values (deserializing).
 
 ```js
+import * as hashed from 'hashed-es6';
+
 const state = {
   count: 42,
   color: 'blue'
@@ -40,11 +42,13 @@ update({count: 43}); // URL hash will become #/count/43/color/blue
 The default serializers and deserializers work for primitive state values (string, boolean, number).  Dates will be serialized as ISO strings (and deserialized from the same).  Arrays and objects will be serialized with `JSON.stringify()` and deserialized with `JSON.parse()`.  You can override this behavior if you want to have prettier URLs or to serialize complex or cyclic data.
 
 ```js
+import * as hashed from 'hashed-es6';
+
 // Assume your state has a "colors" array and
 // you don't want JSON serialization in the URL.
 const config = {
   colors: {
-    default: [] // no colors by default
+    default: [], // no colors by default
     serialize: function(colors) {
       // Instead of JSON, you want comma delimited values.
       // Note that if you expect strings that should be encoded,
@@ -64,5 +68,5 @@ const update = hashed.register(config, function(state) {
   // this will get called with a "colors" array
 });
 
-update(['green', 'blue']); // URL hash will become #/colors/green,blue
+update({colors: ['green', 'blue']}); // URL hash will become #/colors/green,blue
 ```
