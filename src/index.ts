@@ -14,8 +14,8 @@ export function reset() {
 	}
 	window.addEventListener("popstate", update);
 	store = new Store(deserialize(location.hash), function (values, defaults) {
-		const nonDefaults: Record<string, any> = {};
-		for (const key in values) {
+		const nonDefaults: Record<string, any> = Object.create(null);
+		for (const key of Object.keys(values)) {
 			if (values[key] !== defaults[key]) {
 				nonDefaults[key] = values[key];
 			}

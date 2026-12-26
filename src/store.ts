@@ -26,7 +26,7 @@ export interface Provider {
  */
 export class Store {
 	private values: Record<string, any>;
-	private defaults: Record<string, any> = {};
+	private defaults: Record<string, any> = Object.create(null);
 	private providers: Provider[] = [];
 	private callback: StoreCallback;
 	private callbackTimer: number | null = null;
@@ -40,7 +40,7 @@ export class Store {
      *     values and defaults whenever a provider updates state.
      */
 	constructor(values: Record<string, any>, callback: StoreCallback) {
-		this.values = values;
+		this.values = Object.assign(Object.create(null), values);
 		this.callback = callback;
 	}
 
@@ -74,7 +74,7 @@ export class Store {
 			const state: Record<string, any> = {};
 			schema.forEachKey(function (key: string, prefixed: string): boolean {
 				let deserialized;
-				if (!(prefixed in newValues)) {
+				if (!Object.prototype.hasOwnProperty.call(newValues, prefixed)) {
 					deserialized = schema.getDefault(key);
 					const serializedDefault = schema.serialize(key, deserialized);
 					if (values[prefixed] !== serializedDefault) {
@@ -163,7 +163,7 @@ export class Store {
 			let changed = false;
 			const values = this.values;
 			schema.forEachKey(function (key: string, prefixed: string): boolean {
-				if (key in state) {
+				if (Object.prototype.hasOwnProperty.call(state, key)) {
 					const serializedValue = schema.serialize(key, state[key]);
 					if (values[prefixed] !== serializedValue) {
 						changed = true;
@@ -184,7 +184,7 @@ export class Store {
      */
 	private initializeProvider(provider: Provider): void {
 		const state: Record<string, any> = {};
-		const defaults: Record<string, any> = {};
+		const defaults: Record<string, any> = Object.create(null);
 		const values = this.values;
 		provider.schema.forEachKey(function (key: string, prefixed: string): boolean {
 			let deserializedValue;
@@ -207,24 +207,24 @@ export class Store {
 			values[prefixed] = provider.schema.serialize(key, deserializedValue);
 			return true;
 		});
-		for (const prefixed in defaults) {
+		for (const prefixed of Object.keys(defaults)) {
 			this.defaults[prefixed] = defaults[prefixed];
 		}
 		provider.callback(state);
 	}
 
 	serialize(values: Record<string, any>): Record<string, string> {
-		const serialized: Record<string, string> = {};
+		const serialized: Record<string, string> = Object.create(null);
 		for (let i = 0, ii = this.providers.length; i < ii; ++i) {
 			const provider = this.providers[i];
 			provider.schema.forEachKey(function (key: string, prefixed: string): boolean {
-				if (prefixed in values) {
+				if (Object.prototype.hasOwnProperty.call(values, prefixed)) {
 					serialized[prefixed] = provider.schema.serialize(key, values[prefixed]);
 				}
 				return true;
 			});
 		}
-		for (const key in values) {
+		for (const key of Object.keys(values)) {
 			if (!(key in serialized)) {
 				const value = values[key];
 				const type = typeOf(value);
