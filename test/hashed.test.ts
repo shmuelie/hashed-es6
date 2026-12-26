@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Field } from "../src/field.js";
 import { deserialize as deserializeHash, serialize as serializeHash } from "../src/hash.js";
 import { register, reset, serialize, unregister } from "../src/index.js";
 import { Schema } from "../src/schema.js";
@@ -48,6 +49,51 @@ describe("serializers", () => {
         expect(getDeserializer("array")(serialized)).toEqual(arr);
         expect(getDeserializer("array")(getSerializer("array")([]))).toEqual([]);
         expect(() => getSerializer("array")({ a: 1 } as any)).toThrow(/Expected array/);
+    });
+});
+
+describe("Field", () => {
+    it("supports shorthand Date, Array, and plain object defaults", () => {
+        const defaultDate = new Date(Date.UTC(2000, 0, 1));
+        const dateField = new Field(defaultDate);
+        expect(dateField.default).toBe(defaultDate);
+        expect(dateField.deserialize(dateField.serialize(defaultDate)).toISOString()).toBe(
+            defaultDate.toISOString()
+        );
+
+        const arrayField = new Field(["red", "blue"]);
+        expect(arrayField.default).toEqual(["red", "blue"]);
+        expect(arrayField.deserialize(arrayField.serialize(["green"]))).toEqual(["green"]);
+
+        const objField = new Field({ filter: "active" });
+        expect(objField.default).toEqual({ filter: "active" });
+        expect(objField.deserialize(objField.serialize({ filter: "all" }))).toEqual({ filter: "all" });
+    });
+
+    it("supports object config with optional serialize and deserialize", () => {
+        const defaultOnly = new Field({ default: [1, 2] });
+        expect(defaultOnly.deserialize(defaultOnly.serialize([3, 4]))).toEqual([3, 4]);
+
+        const customSerialize = new Field({
+            default: "a",
+            serialize: (v: string) => v.toUpperCase(),
+        });
+        expect(customSerialize.serialize("hi")).toBe("HI");
+        expect(customSerialize.deserialize("HI")).toBe("HI");
+
+        const customDeserialize = new Field({
+            default: "a",
+            deserialize: (v: string) => v.toLowerCase(),
+        });
+        expect(customDeserialize.serialize("Hi")).toBe("Hi");
+        expect(customDeserialize.deserialize("HI")).toBe("hi");
+    });
+
+    it("throws Missing default for null, undefined, or codec-only config", () => {
+        expect(() => new Field(null as any)).toThrow("Missing default");
+        expect(() => new Field(undefined as any)).toThrow("Missing default");
+        expect(() => new Field({ serialize: (v: any) => String(v) } as any)).toThrow("Missing default");
+        expect(() => new Field({ deserialize: (v: string) => v } as any)).toThrow("Missing default");
     });
 });
 
@@ -104,6 +150,19 @@ describe("Store and public API", () => {
         const cbReload = vi.fn();
         register({ label: "default" }, cbReload);
         expect(cbReload).toHaveBeenCalledWith({ label: "" });
+    });
+
+    it("supports registering shorthand Date and Array fields", () => {
+        const start = new Date(Date.UTC(2000, 0, 1));
+        const cb = vi.fn();
+        const update = register({ start, tags: ["a"] }, cb);
+        expect(cb).toHaveBeenCalledWith({ start, tags: ["a"] });
+
+        const nextDate = new Date(Date.UTC(2025, 5, 1));
+        update({ start: nextDate, tags: ["a", "b"] });
+        vi.runAllTimers();
+        expect(location.hash).toContain("start/");
+        expect(location.hash).toContain("tags/");
     });
 
     it("notifies providers on popstate and supports unregister", () => {
