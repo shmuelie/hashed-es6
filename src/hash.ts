@@ -7,7 +7,7 @@ import { unzip, zip } from "./utils.js";
  */
 export function deserialize(hash: string): Record<string, any> {
 	let zipped: string[];
-	if (hash.length > 2) {
+	if (hash.startsWith("#/") && hash.length > 2) {
 		const path = hash.substring(2);
 		zipped = path.split("/");
 	} else {

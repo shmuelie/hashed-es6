@@ -16,7 +16,24 @@ describe("hash", () => {
     it("serializes empty values to #", () => {
         expect(serializeHash({})).toBe("#");
         expect(deserializeHash("#")).toEqual({});
+        expect(deserializeHash("#/")).toEqual({});
         expect(deserializeHash("")).toEqual({});
+    });
+
+    it("ignores non-#/ anchors and trailing unpaired segments", () => {
+        expect(deserializeHash("#section-1")).toEqual({});
+        expect(deserializeHash("#a/b/c")).toEqual({});
+        expect(deserializeHash("#/count")).toEqual({});
+        expect(deserializeHash("#/a/1/orphan")).toEqual({ a: "1" });
+    });
+
+    it("handles Object.prototype keys safely without polluting prototypes", () => {
+        const parsed = deserializeHash("#/__proto__/polluted/constructor/bad/toString/custom");
+        expect(Object.getPrototypeOf(parsed)).toBeNull();
+        expect(({} as any).polluted).toBeUndefined();
+        expect(parsed["__proto__"]).toBe("polluted");
+        expect(parsed["constructor"]).toBe("bad");
+        expect(parsed["toString"]).toBe("custom");
     });
 });
 
@@ -107,6 +124,13 @@ describe("Schema", () => {
         expect(a.conflicts(b)).toBe("map.zoom");
         expect(a.conflicts(c)).toBe(false);
     });
+
+    it("does not treat Object.prototype names as false conflicts", () => {
+        const a = new Schema({ count: 1 });
+        const b = new Schema({ toString: "a", constructor: "b" });
+        expect(a.conflicts(b)).toBe(false);
+        expect(b.conflicts(a)).toBe(false);
+    });
 });
 
 describe("Store and public API", () => {
@@ -178,6 +202,30 @@ describe("Store and public API", () => {
         unregister(cb);
         vi.runAllTimers();
         expect(() => unregister(cb)).toThrow();
+    });
+
+    it("resets to default on popstate when hash has odd segments or non-#/ anchor", () => {
+        history.replaceState(null, "", "#/count/10");
+        reset();
+        const cb = vi.fn();
+        register({ count: 42 }, cb);
+        expect(cb).toHaveBeenCalledWith({ count: 10 });
+        cb.mockClear();
+
+        history.replaceState(null, "", "#/count");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        vi.runAllTimers();
+        expect(cb).toHaveBeenCalledWith({ count: 42 });
+
+        cb.mockClear();
+        history.replaceState(null, "", "#section-1");
+        reset();
+        const cbAnchor = vi.fn();
+        const updateAnchor = register({ count: 42 }, cbAnchor);
+        expect(cbAnchor).toHaveBeenCalledWith({ count: 42 });
+        updateAnchor({ count: 5 });
+        vi.runAllTimers();
+        expect(location.hash).toBe("#/count/5");
     });
 
     it("serializes registered and unregistered values via serialize()", () => {

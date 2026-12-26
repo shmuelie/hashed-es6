@@ -74,8 +74,8 @@ export function zip(obj: Record<string, any>): any[] {
  * @internal
  */
 export function unzip(arr: any[]): Record<string, any> {
-    const obj: any = {};
-    for (let i = 0, ii = arr.length; i < ii; i += 2) {
+    const obj: Record<string, any> = Object.create(null);
+    for (let i = 0, ii = arr.length; i + 1 < ii; i += 2) {
         obj[arr[i]] = arr[i + 1];
     }
     return obj;

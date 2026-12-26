@@ -20,8 +20,8 @@ export class Schema {
      * @param config Keys are field names, values are field configs.
      */
     constructor(config: SchemaConfig) {
-        config = extend({}, config);
-        this.fields = {};
+        config = extend(Object.create(null), config);
+        this.fields = Object.create(null);
         if ("_" in config) {
             this.prefix = config._;
             delete config._;
@@ -101,8 +101,8 @@ export class Schema {
      *     any prefix).
      */
     conflicts(other: Schema): boolean | string {
-        const thisPrefixedKeys: Record<string, boolean> = {};
-        for (const key in this.fields) {
+        const thisPrefixedKeys: Record<string, boolean> = Object.create(null);
+        for (const key of Object.keys(this.fields)) {
             thisPrefixedKeys[this.getPrefixed(key)] = true;
         }
 
