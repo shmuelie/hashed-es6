@@ -27,6 +27,28 @@ describe("serializers", () => {
         expect(getDeserializer("boolean")(getSerializer("boolean")(false))).toBe(false);
         expect(getDeserializer("object")(getSerializer("object")({ a: 1 }))).toEqual({ a: 1 });
     });
+
+    it("round-trips empty strings", () => {
+        const serialized = getSerializer("string")("");
+        expect(serialized).toBe("");
+        expect(getDeserializer("string")(serialized)).toBe("");
+        expect(() => getDeserializer("string")(null as any)).toThrow(/Expected string/);
+    });
+
+    it("round-trips Date values and rejects non-Date values", () => {
+        const date = new Date(Date.UTC(2025, 0, 15, 12, 30, 0));
+        const serialized = getSerializer("date")(date);
+        expect(getDeserializer("date")(serialized).toISOString()).toBe(date.toISOString());
+        expect(() => getSerializer("date")("2025-01-15" as any)).toThrow(/Expected date/);
+    });
+
+    it("round-trips Array values and rejects non-Array values", () => {
+        const arr = [1, "two", { three: true }];
+        const serialized = getSerializer("array")(arr);
+        expect(getDeserializer("array")(serialized)).toEqual(arr);
+        expect(getDeserializer("array")(getSerializer("array")([]))).toEqual([]);
+        expect(() => getSerializer("array")({ a: 1 } as any)).toThrow(/Expected array/);
+    });
 });
 
 describe("Schema", () => {
@@ -67,6 +89,21 @@ describe("Store and public API", () => {
         update({ count: 42, color: "blue" });
         vi.runAllTimers();
         expect(location.hash).toBe("");
+    });
+
+    it("persists and restores empty string values through location.hash", () => {
+        const cb = vi.fn();
+        const update = register({ label: "default" }, cb);
+        expect(cb).toHaveBeenCalledWith({ label: "default" });
+
+        update({ label: "" });
+        vi.runAllTimers();
+        expect(location.hash).toBe("#/label/");
+
+        reset();
+        const cbReload = vi.fn();
+        register({ label: "default" }, cbReload);
+        expect(cbReload).toHaveBeenCalledWith({ label: "" });
     });
 
     it("notifies providers on popstate and supports unregister", () => {

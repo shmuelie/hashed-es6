@@ -20,13 +20,13 @@ const serializers = {
 		return bool ? "1" : "0";
 	},
 	date: function (date: Date): string {
-		if (typeOf(date) === "date") {
+		if (typeOf(date) !== "date") {
 			throw new Error("Expected date to serialize: " + date);
 		}
 		return encodeURIComponent(date.toISOString());
 	},
-	array: function (array: object[]): string {
-		if (typeOf(array) === "array") {
+	array: function (array: any[]): string {
+		if (typeOf(array) !== "array") {
 			throw new Error("Expected array to serialize: " + array);
 		}
 		return encodeURIComponent(JSON.stringify(array));
@@ -54,7 +54,7 @@ function noop() {
 
 const deserializers = {
 	string: function (str: string): string {
-		if (!str || typeof str !== "string") {
+		if (typeof str !== "string") {
 			throw new Error("Expected string to deserialize: " + str);
 		}
 		return decodeURIComponent(str);
