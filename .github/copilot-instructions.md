@@ -4,7 +4,7 @@
 
 ## Build and Verification Commands
 
-`pnpm` is enforced via `package.json`'s `preinstall` hook (`only-allow pnpm`). CI (`.github/workflows/ci.yml` and `.github/workflows/release.yml`) runs on Node 22.
+`pnpm` is enforced via `package.json`'s `preinstall` hook (`only-allow pnpm`). CI (`.github/workflows/ci.yml` and `.github/workflows/release.yml`) runs on Node 24.
 
 - **Install dependencies**: `pnpm install`
 - **Build package** (`clean` -> `tsc` -> `scripts/minify.mjs`): `pnpm build`
