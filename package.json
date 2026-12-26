@@ -8,22 +8,22 @@
     },
     "description": "Serialize state from multiple providers using location.hash",
     "devDependencies": {
-        "esm": "3.2.25",
-        "gulp": "4.0.2",
-        "gulp-cli": "2.3.0",
-        "gulp-rename": "2.0.0",
-        "gulp-rewrite-imports": "1.1.0",
-        "gulp-sourcemaps": "3.0.0",
-        "gulp-terser": "2.0.1",
-        "gulp-typedoc": "3.0.1",
-        "gulp-typescript": "5.0.1",
-        "merge2": "1.4.1",
-        "rimraf": "3.0.2",
-        "terser": "5.7.0",
-        "typedoc": "0.20.36",
-        "types-package-json": "2.0.39",
-        "typescript": "4.2.4"
+        "esbuild": "^0.25.0",
+        "jsdom": "^26.0.0",
+        "typedoc": "^0.28.0",
+        "typescript": "^5.7.0",
+        "vitest": "^3.0.0"
     },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./dist/*": "./dist/*"
+    },
+    "files": [
+        "dist"
+    ],
     "homepage": "https://shmuelie.github.io/hashed-es6/",
     "keywords": [
         "hash",
@@ -31,16 +31,20 @@
         "url"
     ],
     "license": "MIT",
-    "main": "./dist/index.min.js",
+    "main": "./dist/index.js",
     "name": "hashed-es6",
+    "packageManager": "pnpm@9.1.4",
     "private": false,
     "repository": {
         "type": "git",
         "url": "https://github.com/shmuelie/hashed-es6.git"
     },
     "scripts": {
-        "build": "gulp build",
-        "preinstall": "npx -y only-allow pnpm"
+        "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+        "build": "pnpm clean && tsc && node scripts/minify.mjs",
+        "docs": "typedoc --out docs --excludeExternals --excludePrivate --excludeInternal src/index.ts",
+        "preinstall": "npx -y only-allow pnpm",
+        "test": "vitest run"
     },
     "type": "module",
     "types": "./dist/index.d.ts",
