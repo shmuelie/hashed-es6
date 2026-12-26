@@ -4,15 +4,14 @@
 
 ## Build and Verification Commands
 
-`pnpm` is enforced via `package.json`'s `preinstall` hook (`only-allow pnpm`). CI (`.github/workflows/release.yml`) runs on Node 18.
+`pnpm` is enforced via `package.json`'s `preinstall` hook (`only-allow pnpm`). CI (`.github/workflows/ci.yml` and `.github/workflows/release.yml`) runs on Node 22.
 
 - **Install dependencies**: `pnpm install`
-- **Build package** (`clean` -> `ts-build` -> `minify`): `pnpm build`
+- **Build package** (`clean` -> `tsc` -> `scripts/minify.mjs`): `pnpm build`
 - **Type-check only**: `pnpm exec tsc --noEmit`
-- **Generate API docs** (TypeDoc -> `docs/`): `pnpm exec gulp docs`
-- **Individual Gulp tasks** (`gulpfile.js`): `pnpm exec gulp clean`, `ts-build`, `minify`, `docs`, `build`
-
-There is no automated test suite or linter configured in this repository; validate changes with `pnpm build` (or `pnpm exec tsc --noEmit`).
+- **Run all tests** (Vitest + `jsdom`): `pnpm test`
+- **Run a single test file or test name**: `pnpm test test/hashed.test.ts` or `pnpm test -t "round-trips primitives"`
+- **Generate API docs** (TypeDoc -> `docs/`): `pnpm docs`
 
 ## Architecture
 
@@ -25,10 +24,10 @@ The library follows a layered pipeline from browser URL events down to per-field
 
 ## Key Conventions
 
-- **Use `.js` extensions on all relative imports in `src/*.ts`**: Always import siblings as `./store.js`, `./utils.js`, etc. Both ES module resolution (`"type": "module"`, `"module": "ES2020"`) and `gulpfile.js`'s `minify` task depend on this exact `"./<name>.js"` pattern.
-- **Keep source files flat in `src/`**: Both `tsconfig.json` (`"include": ["src/*.ts"]`) and `gulpfile.js` (`fsa.readdir("src/")`) only enumerate top-level `.ts` files in `src/`. Adding subdirectories requires updating both files.
-- **Minified build rewrites imports to versioned unpkg URLs**: `gulp minify` reads `name` and `version` from `package.json` and rewrites every `./<module>.js` import in `dist/*.min.js` to `https://unpkg.com/<name>@<version>/dist/<module>.min.js`. `"main"` points to `./dist/index.min.js`, and `.npmignore` publishes only `dist/*.min.js` and `dist/*.d.ts` (excluding unminified `dist/*.js` and source maps).
-- **Mark non-public exports with `@internal`**: `tsconfig.json` sets `"declaration": true` and `"stripInternal": true`, and `gulp docs` runs TypeDoc with `excludeInternal: true` and `excludePrivate: true` from `src/index.ts`. Annotate internal classes, interfaces, types, and functions with `/** @internal */` so they stay out of `.d.ts` output and generated docs, and re-export public types from `src/index.ts`.
-- **Strict TypeScript checks**: `tsconfig.json` enforces `strict`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, and `downlevelIteration`.
-- **Build vs. docs artifacts**: `dist/` is gitignored and built during GitHub Release publishing (`.github/workflows/release.yml`). `docs/` is committed for GitHub Pages and excluded from npm via `.npmignore`—regenerate it with `pnpm exec gulp docs` when public APIs or JSDoc comments change.
+- **Use `.js` extensions on all relative imports in `src/*.ts`**: Always import siblings as `./store.js`, `./utils.js`, etc. Both ES module resolution (`"type": "module"`, `"module": "ES2020"`) and `scripts/minify.mjs` depend on this `"./<name>.js"` pattern.
+- **Keep source files flat in `src/`**: `tsconfig.json` (`"include": ["src/*.ts"]`) only enumerates top-level `.ts` files in `src/`. Adding subdirectories requires updating `tsconfig.json`.
+- **Minified build rewrites imports to relative `./<name>.min.js`**: `scripts/minify.mjs` uses `esbuild` to minify `dist/*.js` (excluding `*.min.js`) into `dist/*.min.js` with matching `.min.js.map` sourcemaps and relative `./<name>.min.js` imports. `"main"` points to `./dist/index.js` and `"files": ["dist"]` publishes all `dist/` outputs (`*.js`, `*.min.js`, `*.map`, `*.d.ts`).
+- **Mark non-public exports with `@internal`**: `tsconfig.json` sets `"declaration": true` and `"stripInternal": true`, and `pnpm docs` runs TypeDoc with `--excludeInternal --excludePrivate` from `src/index.ts`. Annotate internal classes, interfaces, types, and functions with `/** @internal */` so they stay out of `.d.ts` output and generated docs, and re-export public types from `src/index.ts`.
+- **Strict TypeScript checks**: `tsconfig.json` enforces `strict`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `downlevelIteration`, and `"types": []` so browser library code does not pull in `@types/node` globals.
+- **Build vs. docs artifacts**: `dist/` is gitignored and built during CI/release (`.github/workflows/ci.yml`, `.github/workflows/release.yml`). `docs/` is committed for GitHub Pages and excluded from npm via `"files": ["dist"]`—regenerate it with `pnpm docs` when public APIs or JSDoc comments change.
 - **Browser globals on import**: `src/index.ts` executes `reset()` at module evaluation time, requiring `window`, `location`, and `history` to exist in any runtime importing the entry point directly.
