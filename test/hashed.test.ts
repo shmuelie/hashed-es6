@@ -250,4 +250,25 @@ describe("Store and public API", () => {
         expect(() => store.register({ a: 2 }, vi.fn())).toThrow(/same name/);
         expect(() => store.register({ b: 2 }, cb)).toThrow(/same callback/);
     });
+
+    it("cancels pending debounced timers when reset() is called", () => {
+        const cb = vi.fn();
+        const update = register({ count: 42 }, cb);
+        cb.mockClear();
+
+        update({ count: 99 });
+        reset();
+        vi.runAllTimers();
+        expect(location.hash).toBe("");
+
+        const cb2 = vi.fn();
+        register({ count: 42 }, cb2);
+        cb2.mockClear();
+
+        history.replaceState(null, "", "#/count/100");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        reset();
+        vi.runAllTimers();
+        expect(cb2).not.toHaveBeenCalled();
+    });
 });

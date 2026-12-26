@@ -45,7 +45,7 @@ export class Store {
 	}
 
 	private scheduleCallback(): void {
-		if (this.callbackTimer) {
+		if (this.callbackTimer !== null) {
 			clearTimeout(this.callbackTimer);
 		}
 		this.callbackTimer = setTimeout(this.debouncedCallback.bind(this));
@@ -57,10 +57,21 @@ export class Store {
 	}
 
 	update(values: Record<string, any>): void {
-		if (this.updateTimer) {
+		if (this.updateTimer !== null) {
 			clearTimeout(this.updateTimer);
 		}
 		this.updateTimer = setTimeout(this.debouncedUpdate.bind(this, values));
+	}
+
+	dispose(): void {
+		if (this.callbackTimer !== null) {
+			clearTimeout(this.callbackTimer);
+			this.callbackTimer = null;
+		}
+		if (this.updateTimer !== null) {
+			clearTimeout(this.updateTimer);
+			this.updateTimer = null;
+		}
 	}
 
 	private debouncedUpdate(newValues: Record<string, any>): void {

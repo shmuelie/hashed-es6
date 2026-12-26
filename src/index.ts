@@ -11,6 +11,7 @@ let store: Store;
 export function reset() {
 	if (store) {
 		window.removeEventListener("popstate", update);
+		store.dispose();
 	}
 	window.addEventListener("popstate", update);
 	store = new Store(deserialize(location.hash), function (values, defaults) {
