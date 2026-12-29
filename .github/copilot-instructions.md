@@ -11,7 +11,8 @@
 - **Type-check only**: `pnpm exec tsc --noEmit`
 - **Run all tests** (Vitest + `jsdom`): `pnpm test`
 - **Run a single test file or test name**: `pnpm test test/hashed.test.ts` or `pnpm test -t "round-trips primitives"`
-- **Generate API docs** (TypeDoc -> `docs/`): `pnpm run docs`
+- **Generate API docs** (TypeDoc Markdown -> `docs/api/`): `pnpm run docs:api`
+- **Build DocFX documentation site**: `dotnet tool restore` then `pnpm run docs:build`
 
 ## Architecture
 
@@ -27,7 +28,7 @@ The library follows a layered pipeline from browser URL events down to per-field
 - **Use `.js` extensions on all relative imports in `src/*.ts`**: Always import siblings as `./store.js`, `./utils.js`, etc. Both ES module resolution (`"type": "module"`, `"module": "ES2020"`) and `scripts/minify.mjs` depend on this `"./<name>.js"` pattern.
 - **Keep source files flat in `src/`**: `tsconfig.json` (`"include": ["src/*.ts"]`) only enumerates top-level `.ts` files in `src/`. Adding subdirectories requires updating `tsconfig.json`.
 - **Minified build rewrites imports to relative `./<name>.min.js`**: `scripts/minify.mjs` uses `esbuild` to minify `dist/*.js` (excluding `*.min.js`) into `dist/*.min.js` with matching `.min.js.map` sourcemaps and relative `./<name>.min.js` imports. `"main"` points to `./dist/index.js` and `"files": ["dist"]` publishes all `dist/` outputs (`*.js`, `*.min.js`, `*.map`, `*.d.ts`).
-- **Mark non-public exports with `@internal`**: `tsconfig.json` sets `"declaration": true` and `"stripInternal": true`, and `pnpm run docs` runs TypeDoc with `--excludeInternal --excludePrivate` from `src/index.ts`. Annotate internal classes, interfaces, types, and functions with `/** @internal */` so they stay out of `.d.ts` output and generated docs, and re-export public types from `src/index.ts`.
+- **Mark non-public exports with `@internal`**: `tsconfig.json` sets `"declaration": true` and `"stripInternal": true`, and `typedoc.json` sets `excludeInternal: true` and `excludePrivate: true` from `src/index.ts`. Annotate internal classes, interfaces, types, and functions with `/** @internal */` so they stay out of `.d.ts` output and generated API docs, and re-export public types from `src/index.ts`.
 - **Strict TypeScript checks**: `tsconfig.json` enforces `strict`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `downlevelIteration`, and `"types": []` so browser library code does not pull in `@types/node` globals.
-- **Build vs. docs artifacts**: `dist/` is gitignored and built during CI/release (`.github/workflows/ci.yml`, `.github/workflows/release.yml`). `docs/` is committed for GitHub Pages and excluded from npm via `"files": ["dist"]`—regenerate it with `pnpm run docs` when public APIs or JSDoc comments change.
+- **Build vs. docs artifacts**: `dist/`, `docs/api/`, and `docs/_site/` are gitignored and built during CI/release (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/workflows/pages.yml`). Conceptual docs live under `docs/` and are excluded from npm via `"files": ["dist"]`.
 - **Browser globals on import**: `src/index.ts` executes `reset()` at module evaluation time, requiring `window`, `location`, and `history` to exist in any runtime importing the entry point directly.

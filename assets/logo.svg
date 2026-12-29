@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="hashed-es6 logo">
+  <defs>
+    <linearGradient id="he-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#he-bg)"/>
+  <line x1="25" y1="15" x2="20" y2="49" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round"/>
+  <line x1="44" y1="15" x2="39" y2="49" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round"/>
+  <line x1="15" y1="25" x2="49" y2="25" stroke="#C4B5FD" stroke-width="4.4" stroke-linecap="round"/>
+  <line x1="15" y1="39" x2="49" y2="39" stroke="#C4B5FD" stroke-width="4.4" stroke-linecap="round"/>
+</svg>

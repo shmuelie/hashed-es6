@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="hashed-es6 — Serialize state from multiple providers using location.hash">
+  <defs>
+    <linearGradient id="he-card-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E0B1D"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="he-emblem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <radialGradient id="he-glow" cx="85%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#he-card-bg)"/>
+  <rect width="1200" height="630" fill="url(#he-glow)"/>
+  <rect x="44" y="44" width="1112" height="542" rx="28" fill="none" stroke="#312E81" stroke-width="2"/>
+
+  <g transform="translate(96, 132) scale(2.1)">
+    <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#he-emblem)"/>
+    <line x1="25" y1="15" x2="20" y2="49" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round"/>
+    <line x1="44" y1="15" x2="39" y2="49" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round"/>
+    <line x1="15" y1="25" x2="49" y2="25" stroke="#C4B5FD" stroke-width="4.4" stroke-linecap="round"/>
+    <line x1="15" y1="39" x2="49" y2="39" stroke="#C4B5FD" stroke-width="4.4" stroke-linecap="round"/>
+  </g>
+
+  <text x="268" y="198" fill="#FFFFFF" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="64" font-weight="700" letter-spacing="-1">hashed-es6</text>
+  <text x="268" y="256" fill="#C4B5FD" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="28" font-weight="500">Serialize state from multiple providers using location.hash</text>
+
+  <text x="104" y="368" fill="#E2E8F0" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="30" font-weight="400">Register independent state schemas with built-in or custom codecs</text>
+  <text x="104" y="412" fill="#E2E8F0" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="30" font-weight="400">and keep browser URLs synchronized across navigation.</text>
+
+  <g transform="translate(104, 480)">
+    <rect x="0" y="0" width="268" height="48" rx="24" fill="#2E1065" stroke="#A78BFA" stroke-opacity="0.45"/>
+    <text x="134" y="31" text-anchor="middle" fill="#EDE9FE" font-family="Consolas, ui-monospace, monospace" font-size="20" font-weight="600">#/key/value · ES2020</text>
+
+    <text x="992" y="32" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, system-ui, -apple-system, sans-serif" font-size="24" font-weight="500">shmuelie.github.io/hashed-es6</text>
+  </g>
+</svg>
