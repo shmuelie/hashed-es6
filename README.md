@@ -1,72 +1,66 @@
 # hashed-es6
 
-[![View this project on NPM](https://img.shields.io/npm/v/hashed-es6.svg)](https://www.npmjs.com/package/hashed-es6)
-![NPM Version](https://img.shields.io/npm/dm/hashed-es6.svg)
+[![hashed-es6 — Serialize state from multiple providers using location.hash](https://shmuelie.github.io/hashed-es6/images/social-preview.png)](https://shmuelie.github.io/hashed-es6/)
+
+[![View this project on npm](https://img.shields.io/npm/v/hashed-es6.svg)](https://www.npmjs.com/package/hashed-es6)
+![Monthly downloads](https://img.shields.io/npm/dm/hashed-es6.svg)
 ![Issues Count](https://img.shields.io/github/issues/shmuelie/hashed-es6)
 ![License](https://img.shields.io/github/license/shmuelie/hashed-es6)
 ![Type Definitions](https://img.shields.io/npm/types/hashed-es6)
 
-Serialize your application state in the URL hash.
+[Documentation](https://shmuelie.github.io/hashed-es6/) · [Guides](https://shmuelie.github.io/hashed-es6/guides/) · [API reference](https://shmuelie.github.io/hashed-es6/api/)
 
-Hashed-ES6 lets you register any number of providers and serializes their state in the URL hash. When your application loads (or if the URL changes by other means), the providers will be notified of the new state.
+Serialize application state from independent providers into `location.hash` (`#/key/value/...`). Each component registers its own fields, reads them when the page loads, and receives changes when the user navigates Back or Forward.
 
-TypeScript port of [hashed](https://github.com/tschaub/hashed).
+A TypeScript ES2020 port of [hashed](https://github.com/tschaub/hashed) with no runtime dependencies.
 
-## Examples
+## Installation
 
-### Single provider, default serializers and deserializers
-
-The simplest use of hashed is to register a single state provider.  This example uses the built-in functions for transforming state values to strings for the URL (serializing) and transforming strings from the URL into state values (deserializing).
-
-```js
-import * as hashed from 'hashed-es6';
-
-const state = {
-  count: 42,
-  color: 'blue'
-};
-
-function listener(newState) {
-  // called when the state in the URL is different than what we have
-}
-
-// register a state provider
-const update = hashed.register(state, listener);
-
-// When the state of your application changes, update the hash.
-update({count: 43}); // URL hash will become #/count/43/color/blue
+```sh
+npm install hashed-es6
 ```
 
-### Single provider, custom serializers and deserializers
+Or with pnpm:
 
-The default serializers and deserializers work for primitive state values (string, boolean, number).  Dates will be serialized as ISO strings (and deserialized from the same).  Arrays and objects will be serialized with `JSON.stringify()` and deserialized with `JSON.parse()`.  You can override this behavior if you want to have prettier URLs or to serialize complex or cyclic data.
+```sh
+pnpm add hashed-es6
+```
 
-```js
-import * as hashed from 'hashed-es6';
+## Quick start
 
-// Assume your state has a "colors" array and
-// you don't want JSON serialization in the URL.
-const config = {
-  colors: {
-    default: [], // no colors by default
-    serialize: function(colors) {
-      // Instead of JSON, you want comma delimited values.
-      // Note that if you expect strings that should be encoded,
-      // use encodeURIComponent here.
-      return colors.join(',');
-    },
-    deserialize: function(string) {
-      // Note that if you use encodeURIComponent above in serialize,
-      // you should use decodeURIComponent here.
-      return string.split(',');
-    }
-  }
-};
+Import the library in a browser module. The callback receives the initial state immediately, then only the fields that change on navigation.
 
-// register a state provider
-const update = hashed.register(config, function(state) {
-  // this will get called with a "colors" array
+```ts
+import { register } from 'hashed-es6';
+
+const update = register({ count: 42, color: 'blue' }, (state) => {
+  console.log('State updated:', state);
 });
 
-update({colors: ['green', 'blue']}); // URL hash will become #/colors/green,blue
+// Starting with an empty hash, the default color stays out of the URL.
+update({ count: 43 }); // #/count/43
+```
+
+The built-in codecs handle strings, numbers, booleans, dates, arrays and plain objects. To give multiple components a field with the same name, [namespace their schemas with `_`](https://shmuelie.github.io/hashed-es6/guides/state-providers.html).
+
+## Custom serializers
+
+For a shorter URL, [supply your own codecs](https://shmuelie.github.io/hashed-es6/guides/custom-serializers.html). This standalone example encodes each color separately so a comma or slash inside a name survives the round trip.
+
+```ts
+import { register } from 'hashed-es6';
+
+const update = register(
+  {
+    colors: {
+      default: [] as string[],
+      serialize: (colors: string[]) => colors.map(encodeURIComponent).join(','),
+      deserialize: (raw: string) =>
+        raw === '' ? [] : raw.split(',').map(decodeURIComponent)
+    }
+  },
+  (state) => console.log('Selected colors:', state.colors)
+);
+
+update({ colors: ['green', 'blue'] }); // #/colors/green,blue
 ```

@@ -6,7 +6,7 @@
     "bugs": {
         "url": "https://github.com/shmuelie/hashed-es6/issues"
     },
-    "description": "Serialize state from multiple providers using location.hash",
+    "description": "TypeScript ES2020 library for serializing application state from multiple independent providers into location.hash.",
     "devDependencies": {
         "esbuild": "^0.25.0",
         "jsdom": "^26.0.0",
@@ -29,7 +29,10 @@
     "keywords": [
         "hash",
         "state",
-        "url"
+        "url",
+        "location.hash",
+        "serialization",
+        "typescript"
     ],
     "license": "MIT",
     "main": "./dist/index.js",
