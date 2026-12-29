@@ -11,6 +11,7 @@
         "esbuild": "^0.25.0",
         "jsdom": "^26.0.0",
         "typedoc": "^0.28.0",
+        "typedoc-plugin-markdown": "^4.14.2",
         "typescript": "^5.7.0",
         "vitest": "^3.0.0"
     },
@@ -42,7 +43,8 @@
     "scripts": {
         "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
         "build": "pnpm clean && tsc && node scripts/minify.mjs",
-        "docs": "typedoc --out docs --excludeExternals --excludePrivate --excludeInternal src/index.ts",
+        "docs:api": "typedoc && node scripts/generate-api-toc.mjs",
+        "docs:build": "pnpm run docs:api && dotnet docfx docs/docfx.json --warningsAsErrors",
         "preinstall": "npx -y only-allow pnpm",
         "test": "vitest run"
     },
